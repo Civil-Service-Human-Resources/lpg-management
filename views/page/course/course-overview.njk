@@ -66,7 +66,7 @@
                                 text: "Grades"
                             },
                             value: {
-                                text: course.grades | join(", ") if grades.length > 0 else "Unspecified"
+                                text: course.grades | join(", ") if course.grades.length > 0 else "Unspecified"
                             }
                         },
                         {

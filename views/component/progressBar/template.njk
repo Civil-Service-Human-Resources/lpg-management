@@ -1,6 +1,6 @@
 <div class='progress-bar'>
     <div class='progress-bar__label'>{{ params.label }}</div>
-    <div class='progress-bar__container'>
+    <div class='progress-bar__container' role="progressbar" aria-valuenow="{{ params.orderedSegments.indexOf(params.progress) }}" aria-valuemin="1" aria-valuemax="{{ params.orderedSegments | length }}" aria-label="{{ params.label }} {{ params.orderedSegments.indexOf(params.progress) }} out of {{ params.orderedSegments | length }}">
         {% for segment in params.orderedSegments %}
             <div class="progress-bar__segment {% if params.progress === segment %}progress-bar__segment--filled{% endif %}" aria-hidden="true"></div>
         {% endfor %}

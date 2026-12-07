@@ -1,12 +1,12 @@
 import {LearningCatalogue} from '../learning-catalogue'
 import {Course} from '../learning-catalogue/model/course'
 import {Module} from '../learning-catalogue/model/module'
+import {CslServiceClient} from '../csl-service/client'
+import {CourseOverview} from '../csl-service/model/management/CourseOverview'
 
 export class CourseService {
-	learningCatalogue: LearningCatalogue
-
-	constructor(learningCatalogue: LearningCatalogue) {
-		this.learningCatalogue = learningCatalogue
+	constructor(private learningCatalogue: LearningCatalogue,
+				private cslService: CslServiceClient) {
 	}
 
 	async getCourseDropdown() {
@@ -38,4 +38,7 @@ export class CourseService {
 		return course
 	}
 
+	async getCourseOverview(courseId: string): Promise<CourseOverview> {
+		return this.cslService.getCourseOverview(courseId)
+	}
 }

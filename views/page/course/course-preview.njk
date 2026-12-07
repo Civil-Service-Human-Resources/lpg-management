@@ -67,7 +67,7 @@
                     <li class="course-summary-item">
                         <div class="item-container">
                             <span class="item item-header">Grades</span>
-                            <span class="item item-value">{{ course.grades | join(", ") if grades.length > 0 else undefined | default("Unspecified", true) }}</span>
+                            <span class="item item-value">{{ course.grades | join(", ") if course.grades.length > 0 else undefined | default("Unspecified", true) }}</span>
                         </div>
                     </li>
                     <li class="course-summary-item">
@@ -107,7 +107,7 @@
                     <li class="course-summary-item">
                         <div class="item-container">
                             <span class="item item-header">Primary area</span>
-                            <span class="item item-value">{{ course.areasOfWork | join(", ") if areasOfWork.length > 0 else undefined | default("Unspecified", true) }}</span>
+                            <span class="item item-value">{{ course.areasOfWork | join(", ") if course.areasOfWork.length > 0 else undefined | default("Unspecified", true) }}</span>
                         </div>
                     </li>
                 </ul>
