@@ -17,6 +17,7 @@ import {buildOrganisationalUnitControllers} from './controllers/organisationalUn
 import {buildLearningTagControllers} from './learning-catalogue/service/learningTagBuilder'
 import {SearchController} from './controllers/searchController'
 import {SearchService} from './learning-catalogue/service/searchService'
+import {CourseControllerV2} from './controllers/course/courseControllerV2'
 
 process.env.TZ = config.SERVER_DEFAULT_TZ
 export const appInsights = require('applicationinsights')
@@ -76,13 +77,16 @@ const reportingControllers: Controller[] = buildReportingControllers(createOAuth
 }, ctx.auth), ctx.courseService, ctx.cslServiceClient, ctx.organisationalUnitService)
 
 const organisationalUnitControllers: Controller[] = buildOrganisationalUnitControllers(ctx.organisationalUnitService)
+const courseController = new CourseControllerV2(ctx.courseService)
 
 const controllers: Controller[] = [
 	...reportingControllers,
 	...organisationalUnitControllers,
 	...learningTagControllers,
-	searchController
+	searchController,
+	courseController
 ]
+
 
 app.use(ctx.addToResponseLocals())
 app.use(ctx.courseController.router)

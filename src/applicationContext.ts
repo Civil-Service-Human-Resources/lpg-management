@@ -188,9 +188,8 @@ export class ApplicationContext {
 		this.csrsService = new CsrsService(createOAuthConfig(config.REGISTRY_SERVICE, this.auth), this.cacheService, this.organisationalUnitService)
 
 		this.courseValidator = new Validator<Course>(this.courseFactory)
-		this.courseService = new CourseService(this.learningCatalogue)
-		this.courseController = new CourseController(this.learningCatalogue, this.courseValidator, this.courseFactory, this.courseService, this.csrsService,
-			this.cslServiceClient)
+		this.courseService = new CourseService(this.learningCatalogue, this.cslServiceClient)
+		this.courseController = new CourseController(this.learningCatalogue, this.courseValidator, this.courseFactory, this.courseService, this.csrsService)
 
 		this.homeController = new HomeController(this.learningCatalogue, this.pagination)
 

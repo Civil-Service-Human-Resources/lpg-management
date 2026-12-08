@@ -10,6 +10,6 @@ export class RemoveCoursesFromLearningTagPageModel extends RemoveContentFromLear
 		message: 'learningTags.validation.courses.emptySelection'
 	})
 	@Transform(transformStringArray)
-	public ids: string[]
+	declare public ids: string[]
 
 }

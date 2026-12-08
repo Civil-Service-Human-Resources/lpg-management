@@ -8,7 +8,7 @@ export class ELearningModule extends Module {
 	})
 	startPage: string
 
-	type: Module.Type.E_LEARNING
+	declare type: Module.Type.E_LEARNING
 
 	mediaId: string
 

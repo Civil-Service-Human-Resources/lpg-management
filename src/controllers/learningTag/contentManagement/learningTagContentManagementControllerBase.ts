@@ -13,13 +13,14 @@ import {SessionableObjectService} from '../../reporting/utils'
 
 export abstract class LearningTagContentManagementControllerBase<T extends ContentType> extends LearningTagControllerBase {
 
-	protected modelSession = new SessionableObjectService("removeModel", this.removePageModelDto)
+	protected modelSession
 
 	constructor(protected learningTagService: LearningTagService, protected learningTagContentType: learningTagContentType,
 				protected removePageModelDto: ClassConstructor<RemoveContentFromLearningTagPageModel<T>>,
 				protected searchQueryDto: ClassConstructor<ContentSearchParams>,
 				private pagination: PaginationService) {
 		super('LearningTagController', learningTagService)
+		this.modelSession = new SessionableObjectService("removeModel", removePageModelDto)
 	}
 
 	protected getBaseRoutes(): Route[] {
