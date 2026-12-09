@@ -36,6 +36,7 @@ export class CourseControllerV2 extends Controller{
 	coursePreview() {
 		return async (req: Request, res: Response) => {
 			const course = await this.courseService.getCourseOverview(req.params['courseId'])
+			course.level = 'EXPERT'
 			res.render('page/course/course-preview.njk', {course})
 		}
 	}
