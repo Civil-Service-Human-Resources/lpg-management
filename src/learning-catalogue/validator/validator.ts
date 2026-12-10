@@ -10,7 +10,7 @@ export class Validator<T> {
 	}
 
 	async check(params: any, groups: string[] = ['all']) {
-		const validationErrors: ValidationError[] = await validate(this.factory.create(params), {
+		const validationErrors: ValidationError[] = await validate(this.factory.create(params) as any, {
 			groups: groups,
 		})
 

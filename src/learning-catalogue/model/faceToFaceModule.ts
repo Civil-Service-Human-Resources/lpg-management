@@ -12,11 +12,11 @@ export class FaceToFaceModule extends Module {
 	@ValidateNested({
 		groups: ['all', 'events'],
 	})
-	events: Event[]
+	declare events: Event[]
 
 	getEvent(eventUri: string) {
 		return this.events.find(e => e.id === eventUri)
 	}
 
-	type: Module.Type.FACE_TO_FACE
+	declare type: Module.Type.FACE_TO_FACE
 }

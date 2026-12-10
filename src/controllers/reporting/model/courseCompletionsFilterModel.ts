@@ -29,30 +29,30 @@ export class CourseCompletionsFilterModel extends DateStartEndCommand {
 	}
 
 	@ValidateIf(validateIfCustom)
-	startDay?: string
+	declare startDay?: string
 
 	@ValidateIf(validateIfCustom)
-	startMonth?: string
+	declare startMonth?: string
 
 	@ValidateIf(validateIfCustom)
-	startYear?: string
+	declare startYear?: string
 
 	@ValidateIf(validateIfCustom)
-	endDay?: string
+	declare endDay?: string
 
 	@ValidateIf(validateIfCustom)
-	endMonth?: string
+	declare endMonth?: string
 
 	@ValidateIf(validateIfCustom)
-	endYear?: string
+	declare endYear?: string
 
 	@ValidateIf(validateIfCustom)
 	@ValidateIf((object) => {
 		return transformDate(object.endDay,  object.endMonth, object.endYear).isValid()
 	})
-	startDate?: string
+	declare startDate?: string
 	@ValidateIf(validateIfCustom)
-	endDate?: string
+	declare endDate?: string
 
 	public remove: string
 

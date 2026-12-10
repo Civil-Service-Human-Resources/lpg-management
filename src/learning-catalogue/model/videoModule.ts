@@ -20,7 +20,7 @@ export class VideoModule extends Module {
 	)
 	url: string
 
-	type: Module.Type.VIDEO
+	declare type: Module.Type.VIDEO
 
 	subtype: VideoModule.Subtype
 

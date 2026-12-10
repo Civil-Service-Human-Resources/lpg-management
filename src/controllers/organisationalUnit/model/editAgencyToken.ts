@@ -1,11 +1,5 @@
 import {Exclude, Transform} from 'class-transformer'
-import {
-	ArrayNotEmpty,
-	IsArray, IsNotEmpty,
-	Matches,
-	Max,
-	Min, ValidateIf,
-} from 'class-validator'
+import {ArrayNotEmpty, IsArray, IsNotEmpty, Matches, Max, Min, ValidateIf} from 'class-validator'
 import {SubmittableForm} from '../../models/submittableForm'
 import {IsValidDomain} from '../../../validators/isValidDomain'
 
@@ -25,7 +19,7 @@ export class EditAgencyToken extends SubmittableForm {
 		message: 'domains.validation.domains.empty',
 		groups: ['addDomain']
 	})
-	@Transform(({value}) => { return value.toLowerCase() })
+	@Transform(({value}) => { return value === undefined ? undefined : value.toLowerCase() })
 	public domainToAdd?: string
 
 	@Transform(({value}) => {

@@ -1,0 +1,9 @@
+<div class='progress-bar'>
+    <div class='progress-bar__label'>{{ params.label }}</div>
+    {% set progressIndex = params.orderedSegments.indexOf(params.progress) %}
+    <div class='progress-bar__container' role="progressbar" aria-valuenow="{{ progressIndex + 1 }}" aria-valuemin="1" aria-valuemax="{{ params.orderedSegments | length }}" aria-label="{{ progressIndex + 1 }} out of {{ params.orderedSegments | length }}">
+        {% for segment in params.orderedSegments %}
+            <div class="progress-bar__segment {% if progressIndex < loop.index0 %}progress-bar__segment--empty{% endif %}" aria-hidden="true"></div>
+        {% endfor %}
+    </div>
+</div>

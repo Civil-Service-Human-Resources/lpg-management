@@ -5,7 +5,7 @@ import {FormattedTaxonomyItemList} from '../../../lib/taxonomy/formattedTaxonomy
 export class FormattedOrganisationList extends FormattedTaxonomyItemList<FormattedOrganisation> {
 
     @Type(() => FormattedOrganisation)
-    public names: FormattedOrganisation[]
+    declare public names: FormattedOrganisation[]
 
     constructor(id: string, names: FormattedOrganisation[]) {
         super(id, names)

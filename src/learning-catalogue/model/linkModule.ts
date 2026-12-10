@@ -6,13 +6,13 @@ export class LinkModule extends Module {
 		groups: ['all', 'title'],
 		message: 'validation_module_title_empty',
 	})
-	title: string
+	declare title: string
 
 	@IsNotEmpty({
 		groups: ['all', 'description'],
 		message: 'validation_module_description_empty',
 	})
-	description: string
+	declare description: string
 
 	@IsNotEmpty({
 		groups: ['all', 'url'],
@@ -36,11 +36,11 @@ export class LinkModule extends Module {
 		groups: ['all', 'duration'],
 		message: 'validation.module.duration.empty',
 	})
-	duration: number
+	declare duration: number
 
 	isOptional: boolean
 
-	type: Module.Type.LINK
+	declare type: Module.Type.LINK
 
 	associatedLearning: boolean
 }
