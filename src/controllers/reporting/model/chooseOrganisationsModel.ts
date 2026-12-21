@@ -1,5 +1,5 @@
 import {REPORTING} from '../../../config'
-import { FormattedOrganisation } from "../../../csl-service/model/organisationalUnit/FormattedOrganisation"
+import {FormattedOrganisation} from '../../../csl-service/model/organisationalUnit/FormattedOrganisation'
 import {Exclude, Transform} from 'class-transformer'
 import {ArrayMaxSize, ArrayMinSize, ValidateIf} from 'class-validator'
 import {SubmittableForm} from '../../models/submittableForm'
@@ -38,6 +38,9 @@ export class ChooseOrganisationsModel extends SubmittableForm {
         message: "reporting.validation.organisations.minimumOrganisations"
     })
     @Transform(({value}) => {
+        if (value === undefined) {
+            return []
+        }
         if (typeof value === "string") {
             return [value]
         } else {

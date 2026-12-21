@@ -22,6 +22,9 @@ function validateDomainDoesNotExist(validationOptions?: ValidationOptions) {
 export class AddDomain extends SubmittableForm {
 
 	@Transform(({value}) => {
+		if (value === undefined) {
+			return []
+		}
 		if (typeof value === "string") {
 			return [value]
 		} else {

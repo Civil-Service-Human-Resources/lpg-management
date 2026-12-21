@@ -44,6 +44,9 @@ export class EditAgencyToken extends SubmittableForm {
 		groups: ['all']
 	})
 	@Transform(({value}) => {
+		if (value === undefined) {
+			return []
+		}
 		if (typeof value === "string") {
 			return [value]
 		} else {
