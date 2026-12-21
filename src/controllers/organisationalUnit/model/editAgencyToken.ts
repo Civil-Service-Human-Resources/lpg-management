@@ -2,6 +2,7 @@ import {Exclude, Transform} from 'class-transformer'
 import {ArrayNotEmpty, IsArray, IsNotEmpty, Matches, Max, Min, ValidateIf} from 'class-validator'
 import {SubmittableForm} from '../../models/submittableForm'
 import {IsValidDomain} from '../../../validators/isValidDomain'
+import {transformStringArray} from '../../../utils/transformUtils'
 
 export class EditAgencyToken extends SubmittableForm {
 
@@ -43,16 +44,7 @@ export class EditAgencyToken extends SubmittableForm {
 		message: 'agencyToken.validation.domains.invalid',
 		groups: ['all']
 	})
-	@Transform(({value}) => {
-		if (value === undefined) {
-			return []
-		}
-		if (typeof value === "string") {
-			return [value]
-		} else {
-			return [...value]
-		}
-	})
+	@Transform(transformStringArray)
 	@ArrayNotEmpty({
 		message: 'agencyToken.validation.domains.empty',
 		groups: ['all']
