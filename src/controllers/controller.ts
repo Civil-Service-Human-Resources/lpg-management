@@ -66,16 +66,16 @@ export abstract class Controller {
 			this.logger.debug(`Registering endpoint ${route.method} ${this.path}${route.path}`)
 			switch (route.method) {
 				case 'GET':
-					this.router.get(route.path, route.localMiddleware, route.handler);
+					this.router.get(route.path, route.localMiddleware as any, route.handler as any);
 					break;
 				case 'POST':
-					this.router.post(route.path, route.localMiddleware, route.handler);
+					this.router.post(route.path, route.localMiddleware as any, route.handler as any);
 					break;
 				case 'PUT':
-					this.router.put(route.path, route.localMiddleware, route.handler);
+					this.router.put(route.path, route.localMiddleware as any, route.handler as any);
 					break;
 				case 'DELETE':
-					this.router.delete(route.path, route.localMiddleware, route.handler);
+					this.router.delete(route.path, route.localMiddleware as any, route.handler as any);
 					break;
 				default:
 			}

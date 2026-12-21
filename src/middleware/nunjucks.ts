@@ -3,7 +3,7 @@ import {Express} from 'express'
 import {ENV, NSG_URL} from '../config'
 import {DateTime} from '../lib/dateTime'
 import * as nunjucks from 'nunjucks'
-import {levels} from '../learning-catalogue/model/courseLevel'
+import {levels} from '../learning-catalogue/model/course/courseTypes'
 
 const appRoot = require('app-root-path')
 const jsonpath = require('jsonpath')

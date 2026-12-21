@@ -3,16 +3,16 @@ import * as chai from 'chai'
 import {expect} from 'chai'
 import * as sinonChai from 'sinon-chai'
 import * as sinon from 'sinon'
-import {getApp} from '../../utils/testApp'
-import {CourseService} from '../../../src/lib/courseService'
-import {CourseControllerV2} from '../../../src/controllers/course/courseControllerV2'
+import {getApp} from '../../../utils/testApp'
+import {CourseService} from '../../../../src/lib/courseService'
+import {CourseControllerV2} from '../../../../src/controllers/course/courseControllerV2'
 import {JSDOM} from 'jsdom'
 import {within} from '@testing-library/dom'
 import {plainToInstance} from 'class-transformer'
-import {CourseOverview} from '../../../src/csl-service/model/management/CourseOverview'
-import {assertGovUKSummaryList} from '../../utils/assert/assertGovUKSummaryList'
-import {assertAudience} from '../../utils/assert/assertAudience'
-import {Status} from '../../../src/learning-catalogue/model/status'
+import {CourseOverview} from '../../../../src/csl-service/model/management/CourseOverview'
+import {assertGovUKSummaryList} from '../../../utils/assert/assertGovUKSummaryList'
+import {assertAudience} from '../../../utils/assert/assertAudience'
+import {Status} from '../../../../src/learning-catalogue/model/status'
 
 const session = require('supertest-session')
 
@@ -53,7 +53,7 @@ function assertCourseDetails(elem: HTMLElement, exp: ExpCourseDetails) {
 	})
 }
 
-describe('LearningTagAssignCourses', () => {
+describe('courseControllerV2', () => {
 	let courseService: sinon.SinonStubbedInstance<CourseService> = sinon.createStubInstance(CourseService)
 	let controller: CourseControllerV2 = new CourseControllerV2(courseService as any)
 	const app = getApp()
