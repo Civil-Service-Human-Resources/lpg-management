@@ -324,7 +324,6 @@ describe('courseControllerV2', () => {
 				for (let i = 0; i < summaryRows.length; i++) {
 					const expRow = exp[i]
 					const row = within(summaryRows[i] as HTMLElement)
-					console.log(summaryRows[i].outerHTML)
 					row.getByText(expRow[0])
 					row.getByText(expRow[1])
 				}

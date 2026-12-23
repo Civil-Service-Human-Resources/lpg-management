@@ -10,15 +10,14 @@
 
 {% set banner = true %}
 
-{% if course %}
-    {% set backButton = "/content-management/courses/"+course.id+"/preview" %}
+{% if pageModel.id %}
+    {% set backButton = "/content-management/courses/"+pageModel.id+"/preview" %}
 {% else %}
     {% set backButton = "/content-management/" %}
 {% endif %}
 
 {% block content %}
-    {% set errors = sessionFlash.errors %}
-    {% set form = sessionFlash.form %}
+    {% set errors = pageModel.errors %}
 
     {{ errorSummary(errors.fields) }}
 
@@ -26,7 +25,7 @@
         <div class="govuk-grid-column-two-thirds">
             <span class="govuk-body form-header govuk-!-font-size-24">{{i18n.course.text.editDetails if course.title else i18n.course.text.addNew}}</span>
             <h1 class="govuk-heading-m govuk-!-font-size-36">{{i18n.course.pageTitle.editCourseVisibility if course.title else i18n.course.pageTitle.addCourseVisibility}}</h1>
-            <form action="/content-management/courses/visibility/{{ course.id }}" method="post" class="course-form">
+            <form action="/content-management/courses/visibility/{{ course.id }}{% if returnToOverview %}?returnToOverview=true{% endif %}" method="post" class="course-form">
                 <input type="hidden" name="_csrf" value="{{ _csrf }}">
                 {% if course.id %}
                     <input type="hidden" name="id" value="{{ course.id }}">
@@ -50,19 +49,23 @@
                         {
                             value: "PUBLIC",
                             text: "Yes",
-                            checked: course.visibility === 'PUBLIC'
+                            checked: pageModel.visibility === 'PUBLIC'
                         },
                         {
                             value: "PRIVATE",
                             text: "No",
-                            checked: course.visibility === 'PRIVATE'
+                            checked: pageModel.visibility === 'PRIVATE'
                         }
                     ]
                 }) }}
                 {{ govukButton({
                     text: "Continue"
                 }) }}
-                <a class="cancel-button govuk-body govuk-link" href="/content-management">Cancel</a>
+                {% if pageModel.id %}
+                    <a class="cancel-button govuk-body govuk-link" href="/content-management/courses/{{ pageModel.id }}/previewt">Cancel</a>
+                {% else %}
+                    <a class="cancel-button govuk-body govuk-link" href="/content-management">Cancel</a>
+                {% endif %}
             </form>
         </div>
         <div class="govuk-grid-column-one-third">

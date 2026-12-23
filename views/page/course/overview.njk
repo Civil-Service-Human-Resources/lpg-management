@@ -1,0 +1,176 @@
+{% from "summary-list/macro.njk" import govukSummaryList %}
+{% from "button/macro.njk" import govukButton %}
+
+{% extends "../../component/Page.njk" %}
+
+{% block pageTitle %}
+    {{ i18n.course.pageTitle.editCourseDetails if course else i18n.course.pageTitle.addCourseDetails }} - {{ i18n.proposition_name }}
+{% endblock %}
+
+{% set banner = true %}
+{% if pageModel.id %}
+    {% set backButton = "/content-management/courses/"+pageModel.id+"/preview" %}
+{% else %}
+    {% set backButton = "/content-management/courses/level" %}
+{% endif %}
+
+{% block content %}
+    {% set errors = pageModel.errors %}
+    {{ errorSummary(errors.fields) }}
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+            <span class="govuk-body form-header govuk-!-font-size-24">{{i18n.course.text.editDetails if course.description else i18n.course.text.addNew}}</span>
+            <h1 class="govuk-heading-m govuk-!-font-size-36">{{i18n.course.pageTitle.editCourseDetails if course.description else i18n.course.pageTitle.addCourseDetails}}</h1>
+            {{ govukSummaryList({
+                rows: [
+                    {
+                        key: {
+                            text: "Visibility"
+                        },
+                        value: {
+                            text:'Visible to all learners' if pageModel.visibility === 'PUBLIC' else 'Private'
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/visibility?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "visibility"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        key: {
+                            text: "Title"
+                        },
+                        value: {
+                            text: pageModel.title
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/title?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "title"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        key: {
+                            text: "Topic ID"
+                        },
+                        value: {
+                            text: pageModel.topicId
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/title?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "topic ID"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        key: {
+                            text: "Short Description"
+                        },
+                        value: {
+                            text: pageModel.shortDescription | toHtml | safe
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/details?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "short description"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        key: {
+                            text: "Description"
+                        },
+                        value: {
+                            text: pageModel.description | toHtml | safe
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/details?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "description"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        key: {
+                            text: "Learning outcomes"
+                        },
+                        value: {
+                            text: pageModel.learningOutcomes | toHtml | safe
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/details?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "learning outcomes"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        key: {
+                            text: "Preparation"
+                        },
+                        value: {
+                            text: pageModel.preparation
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/details?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "preparation"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        key: {
+                            text: "Level"
+                        },
+                        value: {
+                            text: i18n.courseLevels[pageModel.level]
+                        },
+                        actions: {
+                            items: [
+                                {
+                                    href: "/content-management/courses/level?returnToOverview=true",
+                                    text: "Change",
+                                    visuallyHiddenText: "level"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }) }}
+            <div class="button-container">
+                <form action='/content-management/courses/overview' method='post'>
+                    <input type="hidden" name="_csrf" value="{{ _csrf }}">
+                    {{ govukButton({
+                        text: "Save"
+                    }) }}
+                </form>
+            </div>
+            <a class="cancel-button govuk-body govuk-link" href="/content-management">Cancel</a>
+        </div>
+    </div>
+{% endblock %}

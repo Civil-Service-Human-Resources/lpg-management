@@ -30,6 +30,10 @@ export class SubmittableForm implements ISubmittableForm {
 	}
 }
 
+export interface Resource {
+	id: string
+}
+
 export interface UpdatableForm<ValidGroups extends string = string> extends ISubmittableForm {
 	updateWithForm(object: this, groups?: ValidGroups[]): void
 }
@@ -37,6 +41,16 @@ export interface UpdatableForm<ValidGroups extends string = string> extends ISub
 export interface MultipageObject<ValidGroups extends string = string> extends UpdatableForm<ValidGroups> {
 }
 
-export interface PageModelCreateService<T> {
-	createResource(model: T): Promise<void>
+export interface MultipageResource<ValidGroups extends string = string> extends MultipageObject<ValidGroups>, Resource {
+
+}
+
+export interface CreateResourceResponse<T extends Resource> {
+	resource: T
+	success: boolean
+	message?: {[key: string]: string}
+}
+
+export interface PageModelCreateService<T extends Resource, R extends Resource> {
+	createResource(model: T): Promise<CreateResourceResponse<R>>
 }

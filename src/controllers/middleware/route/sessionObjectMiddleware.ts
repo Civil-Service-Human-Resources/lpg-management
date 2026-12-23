@@ -1,7 +1,7 @@
 import {MultipageObject, SubmittableForm, UpdatableForm} from '../../models/submittableForm'
 import {ClassConstructor} from 'class-transformer'
 import {SessionableObjectService} from '../../reporting/utils'
-import {Handler, HandlerWithModel, i18nRequest} from '../../route'
+import {Handler, i18nRequest} from '../../route'
 import {transformAndValidateSubmittableForm, validateAndMapErrors} from '../../../validators/util'
 import {NextFunction, Request, Response} from 'express'
 import {getLogger} from '../../../utils/logger'
@@ -23,10 +23,9 @@ export const renderTemplateHandler = (templatePath: string, urlSlug: string): Ha
 
 export const validateMultipageModelMissingGroups = <T extends MultipageObject> (groupsToCheck: string[], redirectOnFailure: (missingGroup: string) => string): HandlerWithModelAndResponse<T> => {
 	return async (req, res, next, pageModel) => {
-		logger.debug(`Validating missing validation groups ${groupsToCheck} from page model ${JSON.stringify(pageModel)}`)
+		logger.debug(`Validating missing groups ${groupsToCheck} from page model ${JSON.stringify(pageModel)}`)
 		const resp = {pageModel, returnFromMiddleware: false}
 		const errors = await validateAndMapErrors(pageModel, groupsToCheck)
-		console.log(errors)
 		if (errors) {
 			const firstError = Object.keys(errors.fields)[0]
 			const url = redirectOnFailure(firstError)
@@ -39,20 +38,21 @@ export const validateMultipageModelMissingGroups = <T extends MultipageObject> (
 }
 
 export const validateSubmittedPageModelMiddleware = <T extends UpdatableForm> (sessionService: SessionableObjectService<T>,
-																		dtoConstructor: ClassConstructor<T>, getHandlerForFailure: HandlerWithModel<T>,
+																		dtoConstructor: ClassConstructor<T>, getHandlerForFailure: Handler,
 																		validationGroups?: string[]): HandlerWithModelAndResponse<T> => {
 	return async (req, res, next, pageModel) => {
 		let returnFromMiddleware = false
-		const submittedPageModel: T = await transformAndValidateSubmittableForm(dtoConstructor, req.body, validationGroups)
+		const submittedPageModel: T = await transformAndValidateSubmittableForm(req.body, dtoConstructor, validationGroups)
 		logger.debug(`Validating submitted pageModel: ${JSON.stringify(submittedPageModel)}`)
 		const errors = submittedPageModel.errors
 		if (errors) {
-			logger.debug(`Page model is not valid. Errors: ${errors}`)
-			await getHandlerForFailure(req, res, next, submittedPageModel)
+			logger.debug(`Page model is not valid. Errors: ${JSON.stringify(errors)}`)
+			res.locals.pageModel = submittedPageModel
+			await getHandlerForFailure(req, res, next)
 			returnFromMiddleware = true
 		} else {
 			logger.debug(`Page model is valid. Updating existing page model ${JSON.stringify(pageModel)}`)
-			pageModel.updateWithForm(pageModel, validationGroups)
+			pageModel.updateWithForm(submittedPageModel, validationGroups)
 			sessionService.saveObjectToSession(req, pageModel)
 		}
 		return {returnFromMiddleware, pageModel}

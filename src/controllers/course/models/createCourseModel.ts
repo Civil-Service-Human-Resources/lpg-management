@@ -1,10 +1,12 @@
 import {courseLevel, courseVisibility} from '../../../learning-catalogue/model/course/courseTypes'
 import {IsNotEmpty, MaxLength} from 'class-validator'
-import {MultipageObject, SubmittableForm} from '../../models/submittableForm'
+import {MultipageObject, Resource, SubmittableForm} from '../../models/submittableForm'
 
 export type CreateCourseGroup = 'visibility' | 'title' | 'details' | 'level'
 
-export class CreateCourseModel extends SubmittableForm implements MultipageObject<CreateCourseGroup> {
+export class CreateCourseModel extends SubmittableForm implements MultipageObject<CreateCourseGroup>, Resource {
+	id: string
+
 	@IsNotEmpty({
 		groups: ['visibility'],
 		message: 'course.validation.visibility.empty',

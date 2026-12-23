@@ -108,6 +108,11 @@ export class JsonRestService {
 		return await this.makeRawAuthenticatedRequest<T>({method: 'POST', ...req})
 	}
 
+	async postRequestWithModel<T>(req: AxiosRequestConfig, model: ClassConstructor<T>) {
+		const resp = await this.makeRawAuthenticatedRequest<T>({method: 'POST', ...req})
+		return plainToInstance(model, resp.data as T)
+	}
+
 	async getRequest<T>(req: AxiosRequestConfig) {
 		return await this.makeRawAuthenticatedRequest<T>({method: 'GET', ...req})
 	}

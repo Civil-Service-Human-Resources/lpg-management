@@ -1,0 +1,80 @@
+{% from "radios/macro.njk" import govukRadios %}
+{% from "button/macro.njk" import govukButton %}
+{% from "error-summary/macro.njk" import govukErrorSummary %}
+
+{% extends "../../component/Page.njk" %}
+
+{% block pageTitle %}
+    {{ i18n.course.pageTitle.editCourseDetails if course else i18n.course.pageTitle.addCourseDetails }} - {{ i18n.proposition_name }}
+{% endblock %}
+
+{% set banner = true %}
+{% if pageModel.id %}
+    {% set backButton = "/content-management/courses/"+pageModel.id+"/preview" %}
+{% else %}
+    {% set backButton = "/content-management/courses/details" %}
+{% endif %}
+
+{% block content %}
+    {% set errors = pageModel.errors %}
+    {{ errorSummary(errors.fields) }}
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <span class="govuk-body form-header govuk-!-font-size-24">{{i18n.course.text.editDetails if pageModel.id else i18n.course.text.addNew}}</span>
+            <h1 class="govuk-heading-m govuk-!-font-size-36">{{i18n.course.pageTitle.editCourseLevel if pageModel.id else i18n.course.pageTitle.addCourseLevel}}</h1>
+            <form action="/content-management/courses/level/{{ course.id }}{% if returnToOverview %}?returnToOverview=true{% endif %}" method="post" class="course-form">
+                <input type="hidden" name="_csrf" value="{{ _csrf }}">
+                {% if pageModel.id %}
+                    <input type="hidden" name="id" value="{{ pageModel.id }}">
+                {% endif %}
+                {{ govukRadios({
+                    classes: "govuk-radios",
+                    idPrefix: "level",
+                    name: "level",
+                    fieldset: {
+                        legend: {
+                            text: "Select the skill level this course is aimed at",
+                            isPageHeading: false,
+                            classes: "govuk-fieldset__legend--m"
+                        }
+                    },
+                    items: [
+                        {
+                            value: "AWARENESS",
+                            text: "Awareness",
+                            checked: pageModel.level === 'AWARENESS'
+                        },
+                        {
+                            value: "WORKING",
+                            text: "Working",
+                            checked: pageModel.level === 'WORKING'
+                        },
+                        {
+                            value: "PRACTITIONER",
+                            text: "Practitioner",
+                            checked: pageModel.level === 'PRACTITIONER'
+                        },
+                        {
+                            value: "EXPERT",
+                            text: "Expert",
+                            checked: pageModel.level === 'EXPERT'
+                        }
+                    ]
+                }) }}
+                <div class="button-container">
+                    {{ govukButton({
+                        text: "Contiune"
+                    }) }}
+                </div>
+            </form>
+            {% if pageModel.id %}
+                <a class="cancel-button govuk-body govuk-link" href="/content-management/courses/{{ pageModel.id }}/previewt">Cancel</a>
+            {% else %}
+                <a class="cancel-button govuk-body govuk-link" href="/content-management">Cancel</a>
+            {% endif %}
+        </div>
+        <div class="govuk-grid-column-one-third">
+        </div>
+    </div>
+{% endblock %}

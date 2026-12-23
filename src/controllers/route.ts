@@ -6,7 +6,6 @@ import {getLogger} from '../utils/logger'
 import {SubmittableForm} from './models/submittableForm'
 import {IUserRole} from '../identity/identity'
 import {roleCheckMiddleware} from './middleware/roleCheckMiddleware'
-import {SessionableObjectService} from './reporting/utils'
 
 const { xss } = require('express-xss-sanitizer')
 
@@ -83,27 +82,6 @@ export const basicRequest = (path: string,
 		handler,
 		localMiddleware
 	}
-}
-
-export const getRequestWithSessionModel = <T extends SubmittableForm> (path: string,
-										   sessionService: SessionableObjectService<T>,
-										   template: string,
-										   redirectIfSessionIsNull?: string,
-										   additionalMiddleware: (Handler)[] = [],
-										   isAsync: boolean = true): Route => {
-	const handler: Handler = (req, res) => {
-		let pageModel
-		if (redirectIfSessionIsNull) {
-			pageModel = sessionService.fetchObjectFromSession(req)
-			if (!pageModel) {
-				return res.redirect(redirectIfSessionIsNull)
-			}
-		} else {
-			pageModel = sessionService.fetchOrCreateFromSession(req)
-		}
-		res.render(template, {pageModel})
-	}
-	return basicRequest(path, Method.GET, handler, additionalMiddleware, isAsync)
 }
 
 export const getRequest = (path: string,

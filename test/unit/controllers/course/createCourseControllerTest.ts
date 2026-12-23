@@ -89,7 +89,7 @@ describe('createCourseController', () => {
 	describe('details', () => {
 		it('should set the course details', async () => {
 			const subApp = createSubApp()
-			setCourseSession(subApp, plainToInstance(CreateCourseModel, {}))
+			setCourseSession(subApp, plainToInstance(CreateCourseModel, {visibility: 'PUBLIC', title: 'Test Course'}))
 			const agent = await session(subApp)
 			const response = await agent
 				.get('/content-management/courses/details')
@@ -105,6 +105,48 @@ describe('createCourseController', () => {
 				})
 			expect(createResponse.status).to.eql(302)
 			expect(createResponse.headers.location).to.eql('/content-management/courses/level')
+		})
+	})
+	describe('level', () => {
+		it('should set the course level', async () => {
+			const subApp = createSubApp()
+			setCourseSession(subApp, plainToInstance(CreateCourseModel, {visibility: 'PUBLIC', title: 'Test Course',
+			description: 'Course description', shortDescription: 'Course Short Description'}))
+			const agent = await session(subApp)
+			const response = await agent
+				.get('/content-management/courses/level')
+				.set({"roles": 'CSL_AUTHOR,LEARNING_CREATE'})
+				.send()
+			expect(response.status).to.eql(200)
+			const createResponse = await agent
+				.post('/content-management/courses/level')
+				.set({"roles": 'CSL_AUTHOR,LEARNING_CREATE'})
+				.send({
+					level: 'AWARENESS'
+				})
+			expect(createResponse.status).to.eql(302)
+			expect(createResponse.headers.location).to.eql('/content-management/courses/overview')
+		})
+	})
+	describe('overview', () => {
+		courseService.createResource.resolves({resource: {id: 'courseId'}, success: true,
+		message: {courseSuccessMessage: 'course_added_success_message'}})
+		it('should create the course after viewing the overview', async () => {
+			const subApp = createSubApp()
+			setCourseSession(subApp, plainToInstance(CreateCourseModel, {visibility: 'PUBLIC', title: 'Test Course',
+				description: 'Course description', shortDescription: 'Course Short Description', level: 'AWARENESS'}))
+			const agent = await session(subApp)
+			const response = await agent
+				.get('/content-management/courses/overview')
+				.set({"roles": 'CSL_AUTHOR,LEARNING_CREATE'})
+				.send()
+			expect(response.status).to.eql(200)
+			const createResponse = await agent
+				.post('/content-management/courses/overview')
+				.set({"roles": 'CSL_AUTHOR,LEARNING_CREATE'})
+				.send()
+			expect(createResponse.status).to.eql(302)
+			expect(createResponse.headers.location).to.eql('/content-management/courses/courseId/overview')
 		})
 	})
 })

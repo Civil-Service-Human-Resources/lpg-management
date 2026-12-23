@@ -4,6 +4,8 @@ import {createSessionableObjectService} from '../reporting/utils'
 import {CourseService} from '../../lib/courseService'
 import {IUserRole, learningCreateRole} from '../../identity/identity'
 
+export const createCourseSessionService = createSessionableObjectService({sessionModel: CreateCourseModel,sessionKey: 'createCourse'})
+
 export class CreateCourseController extends MultipageJourneyController<CreateCourseModel> {
 
 	protected getRequiredRole(): IUserRole | undefined {
@@ -12,9 +14,7 @@ export class CreateCourseController extends MultipageJourneyController<CreateCou
 
 	constructor(courseService: CourseService) {
 		super("/content-management/courses", "CreateCourseController",
-			['visibility', 'title', 'details', 'level', 'overview'], "course",
-			CreateCourseModel,
-			createSessionableObjectService({sessionModel: CreateCourseModel,sessionKey: 'createCourse'}),
-			courseService)
+			['visibility', 'title', 'details', 'level', 'overview'], "overview", "course",
+			CreateCourseModel, createCourseSessionService, courseService)
 	}
 }
