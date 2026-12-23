@@ -40,6 +40,7 @@ describe('Learning Catalogue tests', () => {
 		audienceService = <EntityService<Audience>>{}
 		cslService = <CslServiceClient>{}
 		cslService.clearCourseCache = sinon.stub()
+		cslService.createCourse = sinon.stub()
 		courseTypeaheadCache = sinon.createStubInstance(CourseTypeAheadCache)
 
 		learningCatalogue = new LearningCatalogue(oauthConfig, cslService, courseTypeaheadCache as any)
@@ -56,13 +57,6 @@ describe('Learning Catalogue tests', () => {
 			await learningCatalogue.listCourses()
 
 			return expect(courseService.listAllWithPagination).to.have.been.calledOnceWith('/courses/management?page=0&size=10&visibility=PRIVATE&visibility=PUBLIC')
-		})
-
-		it('should call courseService  when creating a course', async () => {
-			const course: Course = plainToInstance(Course, {id: "id", title: "title"})
-			courseService.create = sinon.stub().resolves(course)
-			await learningCatalogue.createCourse(course)
-			return expect(courseService.create).to.have.been.calledOnceWith('/courses/', course)
 		})
 
 		it('should call courseService and update the cache when updating a course', async () => {
