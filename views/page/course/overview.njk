@@ -29,7 +29,7 @@
                             text: "Visibility"
                         },
                         value: {
-                            text:'Visible to all learners' if pageModel.visibility === 'PUBLIC' else 'Private'
+                            text: pageModel.visibility | capitalize
                         },
                         actions: {
                             items: [
