@@ -23,7 +23,7 @@ function toHtml(text: string) {
 			if (line.startsWith('•')) {
 				if (!inList) {
 					inList = true
-					output += '<ul class="list-bullet u-space-b30">'
+					output += '<ul class="govuk-list govuk-list--bullet">'
 				}
 				output += `<li>${line.substring(1).trim()}</li>`
 			} else {
