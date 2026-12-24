@@ -3,12 +3,41 @@ import {Express} from 'express'
 import {ENV, NSG_URL} from '../config'
 import {DateTime} from '../lib/dateTime'
 import * as nunjucks from 'nunjucks'
-import {levels} from '../learning-catalogue/model/courseLevel'
+import {levels} from '../learning-catalogue/model/course/courseTypes'
 
 const appRoot = require('app-root-path')
 const jsonpath = require('jsonpath')
 import moment = require('moment')
 import _ = require('lodash')
+
+function toHtml(text: string) {
+	if (text) {
+		const lines = text
+			.split('\n')
+			.filter(line => !!line)
+			.map(line => line.trim())
+
+		let output = ''
+		let inList = false
+		for (const line of lines) {
+			if (line.startsWith('•')) {
+				if (!inList) {
+					inList = true
+					output += '<ul class="govuk-list govuk-list--bullet">'
+				}
+				output += `<li>${line.substring(1).trim()}</li>`
+			} else {
+				if (inList) {
+					inList = false
+					output += '</ul>'
+				}
+				output += `<p class='govuk-body'>${line}</p>`
+			}
+		}
+		return output
+	}
+	return ''
+}
 
 export class NunjucksMiddleware extends Middleware {
     apply(app: Express): void {
@@ -21,6 +50,7 @@ export class NunjucksMiddleware extends Middleware {
 		const exampleYear = new Date(Date.now()).getFullYear() + 1
 		env.addGlobal('exampleYear', exampleYear)
 		// Filters
+		env.addFilter('toHtml', toHtml)
 		env.addFilter('appendIdPrefix', (value: string, idPrefix?: string) => {
 			if (idPrefix) {
 				value = idPrefix + _.capitalize(value)

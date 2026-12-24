@@ -1,0 +1,74 @@
+{% from "radios/macro.njk" import govukRadios %}
+{% from "button/macro.njk" import govukButton %}
+{% from "error-summary/macro.njk" import govukErrorSummary %}
+
+{% extends "../../component/Page.njk" %}
+
+{% block pageTitle %}
+    {{ i18n.course.pageTitle.addCourseVisibility if course else i18n.course.pageTitle.addCourseVisibility }} - {{ i18n.proposition_name }}
+{% endblock %}
+
+{% set banner = true %}
+
+{% if pageModel.id %}
+    {% set backButton = "/content-management/courses/"+pageModel.id+"/preview" %}
+{% else %}
+    {% set backButton = "/content-management/" %}
+{% endif %}
+
+{% block content %}
+    {% set errors = pageModel.errors %}
+
+    {{ errorSummary(errors.fields) }}
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <span class="govuk-body form-header govuk-!-font-size-24">{{i18n.course.text.editDetails if course.title else i18n.course.text.addNew}}</span>
+            <h1 class="govuk-heading-m govuk-!-font-size-36">{{i18n.course.pageTitle.editCourseVisibility if course.title else i18n.course.pageTitle.addCourseVisibility}}</h1>
+            <form action="/content-management/courses/visibility/{{ course.id }}{% if returnToOverview %}?returnToOverview=true{% endif %}" method="post" class="course-form">
+                <input type="hidden" name="_csrf" value="{{ _csrf }}">
+                {% if course.id %}
+                    <input type="hidden" name="id" value="{{ course.id }}">
+                {% endif %}
+
+                {{ govukRadios({
+                    classes: "govuk-radios--inline",
+                    idPrefix: "visibility",
+                    name: "visibility",
+                    fieldset: {
+                        legend: {
+                            text: "Do you want this course to be available to all learners?",
+                            isPageHeading: false,
+                            classes: "govuk-fieldset__legend--m"
+                        }
+                    },
+                    hint: {
+                        text: "Choosing 'Yes' will make this course public and searchable. Choosing 'No' will make it private and hidden from general search, and accessible only via direct link."
+                    },
+                    items: [
+                        {
+                            value: "PUBLIC",
+                            text: "Yes",
+                            checked: pageModel.visibility === 'PUBLIC'
+                        },
+                        {
+                            value: "PRIVATE",
+                            text: "No",
+                            checked: pageModel.visibility === 'PRIVATE'
+                        }
+                    ]
+                }) }}
+                {{ govukButton({
+                    text: "Continue"
+                }) }}
+                {% if pageModel.id %}
+                    <a class="cancel-button govuk-body govuk-link" href="/content-management/courses/{{ pageModel.id }}/previewt">Cancel</a>
+                {% else %}
+                    <a class="cancel-button govuk-body govuk-link" href="/content-management">Cancel</a>
+                {% endif %}
+            </form>
+        </div>
+        <div class="govuk-grid-column-one-third">
+        </div>
+    </div>
+{% endblock %}

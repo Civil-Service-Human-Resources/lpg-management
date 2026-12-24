@@ -13,7 +13,6 @@ import {applyLearningCatalogueMiddleware} from '../middleware/learningCatalogueM
 import {roleCheckMiddleware} from '../middleware/roleCheckMiddleware'
 import {
 	learningArchiveRole,
-	learningCreateRole,
 	learningDeleteRole,
 	learningEditRole,
 	learningPublishRole,
@@ -47,19 +46,13 @@ export class CourseController implements FormController {
 	/* istanbul ignore next */
 	private configureRouterPaths() {
 		applyLearningCatalogueMiddleware({getModule: false, getEvent: false}, this.router, this.learningCatalogue)
-		this.router.get('/content-management/courses/visibility/', asyncHandler(roleCheckMiddleware(learningCreateRole)), xss(), this.getCourseVisibility())
-		this.router.post('/content-management/courses/visibility/', asyncHandler(roleCheckMiddleware(learningCreateRole)), xss(), this.setCourseVisibility())
 		this.router.get('/content-management/courses/visibility/:courseId', asyncHandler(roleCheckMiddleware(learningEditRole)), xss(), this.getCourseVisibility())
 		this.router.post('/content-management/courses/visibility/:courseId', asyncHandler(roleCheckMiddleware(learningEditRole)), xss(), this.updateCourseVisibility())
 		this.router.post('/content-management/courses/visibility/:courseId/confirm', asyncHandler(roleCheckMiddleware(learningEditRole)), xss(), this.confirmCourseVisibilityUpdate())
 
-		this.router.get('/content-management/courses/title/', asyncHandler(roleCheckMiddleware(learningCreateRole)), xss(), this.getCourseTitle())
-		this.router.post('/content-management/courses/title/', asyncHandler(roleCheckMiddleware(learningCreateRole)), xss(), this.createCourseTitle())
 		this.router.get('/content-management/courses/title/:courseId', asyncHandler(roleCheckMiddleware(learningEditRole)), xss(), this.getCourseTitle())
 		this.router.post('/content-management/courses/title/:courseId', asyncHandler(roleCheckMiddleware(learningEditRole)), xss(), this.updateCourseTitle())
 
-		this.router.get('/content-management/courses/details/', asyncHandler(roleCheckMiddleware(learningCreateRole)), xss(), this.getCourseDetails())
-		this.router.post('/content-management/courses/details/', asyncHandler(roleCheckMiddleware(learningCreateRole)), xss(), this.createCourseDetails())
 		this.router.get('/content-management/courses/details/:courseId', asyncHandler(roleCheckMiddleware(learningEditRole)), xss(), this.getCourseDetails())
 		this.router.post('/content-management/courses/details/:courseId', asyncHandler(roleCheckMiddleware(learningEditRole)), xss(), this.updateCourseDetails())
 
@@ -78,21 +71,6 @@ export class CourseController implements FormController {
 	getCourseVisibility() {
 		return async (request: Request, response: Response) => {
 			response.render('page/course/course-visibility')
-		}
-	}
-
-	@Validate({
-		fields: ['visibility'],
-		redirect: '/content-management/courses/visibility',
-	})
-	setCourseVisibility() {
-		return async (request: Request, response: Response) => {
-			const course = this.courseFactory.create(request.body)
-			request.session!.sessionFlash = {course}
-
-			request.session!.save(() => {
-				response.redirect('/content-management/courses/title/')
-			})
 		}
 	}
 
@@ -123,7 +101,7 @@ export class CourseController implements FormController {
 	}
 
 	getCourseTitle() {
-		return async (request: Request, response: Response) => {			
+		return async (request: Request, response: Response) => {
 			response.render('page/course/course-title')
 		}
 	}
@@ -149,47 +127,9 @@ export class CourseController implements FormController {
 		}
 	}
 
-	@Validate({
-		fields: ['title'],
-		redirect: '/content-management/courses/title/',
-	})
-	createCourseTitle() {
-		return async (request: Request, response: Response) => {
-			const course = this.courseFactory.create(request.body)
-			request.session!.sessionFlash = {course}
-			request.session!.save(() => {
-				response.redirect('/content-management/courses/details')
-			})
-		}
-	}
-
 	getCourseDetails() {
 		return async (request: Request, response: Response) => {
 			response.render('page/course/course-details')
-		}
-	}
-
-	@Validate({
-		fields: ['shortDescription', 'description'],
-		redirect: '/content-management/courses/details',
-	})
-	createCourseDetails() {
-		return async (req: Request, res: Response, next: NextFunction) => {
-			const requestBody = req.body
-
-			const course = this.courseFactory.create(requestBody)
-
-			await this.learningCatalogue
-				.createCourse(course)
-				.then(savedCourse => {
-					req.session!.sessionFlash = {courseSuccessMessage: 'course_added_success_message'}
-					req.session!.save(() => {
-						res.redirect(`/content-management/courses/${savedCourse.id}/overview`)
-					})
-				})
-				.catch(error => {
-					next(error)
-				})
 		}
 	}
 

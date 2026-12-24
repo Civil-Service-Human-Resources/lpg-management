@@ -1,6 +1,6 @@
 import {Expose, Type} from 'class-transformer'
-import {moduleType} from '../../../learning-catalogue/model/types'
 import {EventOverview} from './EventOverview'
+import {moduleType} from '../../../learning-catalogue/model/course/courseTypes'
 
 export class ModuleOverview {
 	@Expose()

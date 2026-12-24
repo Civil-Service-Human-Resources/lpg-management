@@ -18,22 +18,30 @@ export enum Method {
 	DELETE = 'DELETE'
 }
 
+export type i18nRequest = Request & {i18n_texts: Object}
+
+export type Handler = (req: Request & i18nRequest, res: Response, next: NextFunction) => void | Promise<void>
+
+export type HandlerWithModel<T extends SubmittableForm> = (req: Request & i18nRequest, res: Response, next: NextFunction, model: T) => void | Promise<void>
+
 export interface Route {
 	path: string
 	method: Method
-	handler: (req: Request, res: Response, next: NextFunction) => void | Promise<void>
-	localMiddleware: ((req: Request, res: Response, next: NextFunction) => void)[]
+	handler: Handler
+	localMiddleware: (Handler)[]
 }
 
 export interface RouteCollection {
 	routes: Route[]
 }
 
-export const createRouteCollection = (routes: Route[], middleware: ((req: Request, res: Response, next: NextFunction) => void)[],
-							   requiredRole: IUserRole): RouteCollection => {
+export const createRouteCollection = (routes: Route[], middleware: (Handler)[],
+							   requiredRole?: IUserRole): RouteCollection => {
 	routes.forEach(r => {
 		r.localMiddleware.push(...middleware)
-		r.localMiddleware.unshift(roleCheckMiddleware(requiredRole))
+		if (requiredRole) {
+			r.localMiddleware.unshift(roleCheckMiddleware(requiredRole))
+		}
 	})
 	return {
 		routes
@@ -53,15 +61,20 @@ const requestLoggingMiddleware = () => {
 
 export const basicRequest = (path: string,
 							 method: Method,
-							 handler: (req: Request, res: Response, next: NextFunction) => void,
-							 middleware: ((req: Request, res: Response, next: NextFunction) => void)[] = [],
+							 handler: Handler,
+							 middleware: (Handler)[] = [],
 							 isAsync: boolean = true) => {
-	const localMiddleware = [xss(), ...middleware]
+	const localMiddleware = [xss(), ...middleware.map(m => {
+		return isAsync ? asyncHandler(m) : m
+	})]
 	if (isAsync) {
 		handler = asyncHandler(handler)
 	}
 	if (HTTP_SETTINGS.requestLogging) {
 		localMiddleware.push(requestLoggingMiddleware())
+	}
+	if (path === '/') {
+		path = ''
 	}
 	return {
 		path,
@@ -72,23 +85,23 @@ export const basicRequest = (path: string,
 }
 
 export const getRequest = (path: string,
-							handler: (req: Request, res: Response, next: NextFunction) => void,
-							additionalMiddleware: ((req: Request, res: Response, next: NextFunction) => void)[] = [],
+							handler: Handler,
+							additionalMiddleware: (Handler)[] = [],
 							isAsync: boolean = true): Route => {
 	return basicRequest(path, Method.GET, handler, additionalMiddleware, isAsync)
 }
 
 export const postRequest = <T> (path: string,
-									handler: (req: Request, res: Response, next: NextFunction) => void,
-									additionalMiddleware: ((req: Request, res: Response, next: NextFunction) => void)[] = [],
+									handler: Handler,
+									additionalMiddleware: (Handler)[] = [],
 									isAsync: boolean = true): Route => {
 	return basicRequest(path, Method.POST, handler, additionalMiddleware, isAsync)
 }
 
 export const postRequestWithBody = <T extends SubmittableForm> (path: string,
-									  handler: (req: Request, res: Response, next: NextFunction) => void,
+									  handler: Handler,
 									  validationOptions: ValidationOptions<T>,
-									  additionalMiddleware: ((req: Request, res: Response, next: NextFunction) => void)[] = [],
+									  additionalMiddleware: (Handler)[] = [],
 									  isAsync: boolean = true): Route => {
 	return postRequest(path, handler, [
 		asyncHandler(validateEndpoint(validationOptions)),

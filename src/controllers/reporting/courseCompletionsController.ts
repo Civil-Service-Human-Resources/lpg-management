@@ -162,7 +162,7 @@ export class CourseCompletionsController extends Controller {
 		return async (request: Request, response: Response) => {
 			await this.submitExportRequest(request, response)
 			response.status(200)
-			return response.send()
+			response.send()
 		}
 	}
 

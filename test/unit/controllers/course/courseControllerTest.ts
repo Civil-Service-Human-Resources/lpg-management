@@ -4,16 +4,15 @@ import * as chai from 'chai'
 import {expect} from 'chai'
 import * as sinonChai from 'sinon-chai'
 import {NextFunction, Request, Response} from 'express'
-import {LearningCatalogue} from '../../../src/learning-catalogue'
-import {Course} from '../../../src/learning-catalogue/model/course'
+import {LearningCatalogue} from '../../../../src/learning-catalogue'
+import {Course} from '../../../../src/learning-catalogue/model/course'
 import * as sinon from 'sinon'
-import {CourseController} from '../../../src/controllers/course/courseController'
-import {CourseFactory} from '../../../src/learning-catalogue/model/factory/courseFactory'
-import {Validator} from '../../../src/learning-catalogue/validator/validator'
-import {CourseService} from '../../../src/lib/courseService'
-import {CsrsService} from '../../../src/csrs/service/csrsService'
-import {Status} from '../../../src/learning-catalogue/model/status'
-import {Visibility} from '../../../src/learning-catalogue/model/visibility'
+import {CourseController} from '../../../../src/controllers/course/courseController'
+import {CourseFactory} from '../../../../src/learning-catalogue/model/factory/courseFactory'
+import {Validator} from '../../../../src/learning-catalogue/validator/validator'
+import {CourseService} from '../../../../src/lib/courseService'
+import {CsrsService} from '../../../../src/csrs/service/csrsService'
+import {Status} from '../../../../src/learning-catalogue/model/status'
 
 chai.use(sinonChai)
 
@@ -50,22 +49,6 @@ describe('Course Controller Tests', function() {
 			await courseController.getCourseVisibility()(req, res)
 			expect(res.render).to.have.been.calledOnceWith('page/course/course-visibility')
 		})
-
-		it('should check for visibility errors and redirect to title page if no errors', async function() {
-			const errors = {fields: [], size: 0}
-			const course = new Course()
-			course.visibility = Visibility.PUBLIC
-
-			courseFactory.create = sinon.stub().returns(course)
-			validator.check = sinon.stub().returns({fields: [], size: 0})
-
-			await courseController.setCourseVisibility()(req, res)
-
-			expect(validator.check).to.have.been.calledOnceWith(req.body, ['visibility'])
-			expect(validator.check).to.have.returned(errors)
-			expect(req.session!.sessionFlash.course).to.be.equal(course)
-			expect(res.redirect).to.have.been.calledOnceWith('/content-management/courses/title/')
-		})
 	})
 
 	describe('Course title', () => {
@@ -73,40 +56,6 @@ describe('Course Controller Tests', function() {
 			await courseController.getCourseTitle()(req, res)
 			expect(res.render).to.have.been.calledWith('page/course/course-title')
 		})
-
-		it('should check for title errors and redirect to details page if no errors', async function() {
-			const errors = {fields: [], size: 0}
-			const course = new Course()
-			course.title = 'New Course'
-			course.topicId = 'topicId'
-
-			courseFactory.create = sinon.stub().returns(course)
-			validator.check = sinon.stub().returns({fields: [], size: 0})
-
-			const action = courseController.createCourseTitle()
-			await action(req, res)
-
-			expect(validator.check).to.have.been.calledWith(req.body, ['title'])
-			expect(validator.check).to.have.returned(errors)
-			expect(req.session!.sessionFlash.course).to.be.equal(course)
-			expect(res.redirect).to.have.been.calledWith('/content-management/courses/details')
-		})
-
-		it('should check for title errors and render title page with errors if errors present', async function() {
-			req.body = {title: ''}
-			const errors = {fields: ['validation.course.title.empty'], size: 1}
-
-			validator.check = sinon.stub().returns(errors)
-
-			await courseController.createCourseTitle()(req, res)
-
-			expect(validator.check).to.have.been.calledWith(req.body, ['title'])
-			expect(validator.check).to.have.returned(errors)
-			expect(req.session!.sessionFlash.errors).to.be.equal(errors)
-			expect(req.session!.sessionFlash.form).to.be.equal(req.body)
-			expect(res.redirect).to.have.been.calledWith('/content-management/courses/title/')
-		})
-
 		it('should update title if no errors thrown', async function() {
 			const course: Course = new Course()
 			const courseId = 'abc123'
@@ -154,81 +103,6 @@ describe('Course Controller Tests', function() {
 		it('should render add-course-details page', async function() {
 			await courseController.getCourseDetails()(req, res)
 			expect(res.render).to.have.been.calledWith('page/course/course-details')
-		})
-
-		it('should check for details errors and redirect to content-management page if no errors', async function() {
-			req.body = {
-				title: 'New Course',
-				description: 'desc',
-				shortDescription: 'short',
-				learningOutcomes: 'outcomes',
-			}
-			const course = new Course()
-			course.id = '123'
-			const noErrors = {fields: [], size: 0}
-
-			learningCatalogue.createCourse = sinon.stub().returns(Promise.resolve(course))
-			courseFactory.create = sinon.stub().returns(course)
-			validator.check = sinon.stub().returns(noErrors)
-
-			await courseController.createCourseDetails()(req, res, next)
-
-			expect(courseFactory.create).to.have.been.calledWith(req.body)
-			expect(validator.check).to.have.been.calledWith(req.body, ['shortDescription', 'description'])
-			expect(validator.check).to.have.returned(noErrors)
-			expect(learningCatalogue.createCourse).to.have.been.calledWith(course)
-			expect(res.redirect).to.have.been.calledWith(`/content-management/courses/${course.id}/overview`)
-		})
-
-		it('should try and create and pass to next if error thrown', async function() {
-			const error: any = new Error()
-			error.response = {status: 403}
-
-			const course = new Course()
-			course.id = '123'
-
-			const noErrors = {fields: [], size: 0}
-			validator.check = sinon.stub().returns(noErrors)
-
-			courseFactory.create = sinon.stub().returns(course)
-			learningCatalogue.createCourse = sinon.stub().returns(Promise.reject(error))
-
-			await courseController.createCourseDetails()(req, res, next)
-
-			expect(validator.check).to.have.been.calledWith(req.body, ['shortDescription', 'description'])
-			expect(next).to.have.been.calledWith(error)
-		})
-
-		it('should check for description errors and render add-course-details if errors present', async function() {
-			req.body = {
-				title: 'New Course',
-				description: 'desc',
-				shortDescription: 'short',
-				learningOutcomes: 'outcomes',
-			}
-			const course = new Course()
-			const errors = {
-				fields: ['validation.course.description.empty'],
-				size: 1,
-			}
-
-			learningCatalogue.createCourse = sinon.stub().returns('123')
-			courseFactory.create = sinon.stub().returns(course)
-			validator.check = sinon.stub().returns(errors)
-
-			await courseController.createCourseDetails()(req, res, next)
-			expect(courseFactory.create).to.not.have.been.called
-			expect(learningCatalogue.createCourse).to.not.have.been.called
-
-			expect(validator.check).to.have.been.calledWith(req.body, ['shortDescription', 'description'])
-			expect(validator.check).to.have.returned(errors)
-
-			expect(req.session!.sessionFlash.errors).to.be.equal(errors)
-			expect(req.session!.sessionFlash.form).to.eql(req.body)
-			expect(req.session!.sessionFlash).to.not.contain({
-				courseAddedSuccessMessage: 'course_added_success_message',
-			})
-			expect(res.redirect).to.have.been.calledWith('/content-management/courses/details')
 		})
 
 		it('should update course details', async function() {

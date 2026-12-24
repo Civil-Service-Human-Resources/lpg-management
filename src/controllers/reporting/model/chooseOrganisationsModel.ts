@@ -1,8 +1,9 @@
 import {REPORTING} from '../../../config'
-import { FormattedOrganisation } from "../../../csl-service/model/organisationalUnit/FormattedOrganisation"
+import {FormattedOrganisation} from '../../../csl-service/model/organisationalUnit/FormattedOrganisation'
 import {Exclude, Transform} from 'class-transformer'
 import {ArrayMaxSize, ArrayMinSize, ValidateIf} from 'class-validator'
 import {SubmittableForm} from '../../models/submittableForm'
+import {transformIntArray} from '../../../utils/transformUtils'
 
 export type OrganisationSelection = 'allOrganisations' | 'multiple-organisations'
 
@@ -37,13 +38,7 @@ export class ChooseOrganisationsModel extends SubmittableForm {
     @ArrayMinSize(1, {
         message: "reporting.validation.organisations.minimumOrganisations"
     })
-    @Transform(({value}) => {
-        if (typeof value === "string") {
-            return [value]
-        } else {
-            return [...(value as string[]).map(orgId => parseInt(orgId))]
-        }
-    })
+    @Transform(transformIntArray)
     public organisationSearch: number[]
 
     constructor(

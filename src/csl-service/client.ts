@@ -13,6 +13,7 @@ import {BookingResponse} from './model/booklngResponse'
 import {EventOverview} from './model/management/EventOverview'
 import {OauthRestService} from '../lib/http/oauthRestService'
 import {CourseOverview} from './model/management/CourseOverview'
+import {CreateCourseModel} from '../controllers/course/models/createCourseModel'
 
 export class CslServiceClient {
 
@@ -123,4 +124,10 @@ export class CslServiceClient {
 		}, CourseOverview)
 	}
 
+	async createCourse(course: CreateCourseModel) {
+		return await this._http.postRequestWithModel({
+			url: `/admin/management/courses`,
+			data: course
+		}, CourseOverview)
+	}
 }

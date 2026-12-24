@@ -9,6 +9,7 @@ import {HomepagePageParams} from './models/homepagePageParams'
 import {Controller} from './controller'
 import {IUserRole} from 'src/identity/identity'
 import {getRequest, Route} from './route'
+import {createCourseSessionService} from './course/createCourseController'
 
 export class HomeController extends Controller {
 
@@ -34,6 +35,7 @@ export class HomeController extends Controller {
 			const params = plainToInstance(HomepagePageParams, request.query)
 
 			try{
+				createCourseSessionService.deleteObjectFromSession(request)
 				const pageResults: DefaultPageResults<Course> = await this.learningCatalogue.listCourses(params.p)
 				const pagePagination = this.pagination.getPagination(params, pageResults)
 

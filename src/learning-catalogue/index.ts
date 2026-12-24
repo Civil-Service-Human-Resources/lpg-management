@@ -18,6 +18,8 @@ import {LearningCacheManager} from '../lib/learningCacheManager'
 import {CourseSearchParams} from './model/search/courseSearchParams'
 import {CoursesResponse} from './model/search/coursesResponse'
 import {plainToInstance} from 'class-transformer'
+import {CreateCourseModel} from '../controllers/course/models/createCourseModel'
+import {CourseOverview} from '../csl-service/model/management/CourseOverview'
 
 export class LearningCatalogue {
 	private _factory: CourseFactory
@@ -66,8 +68,8 @@ export class LearningCatalogue {
 		return await this.courseTypeaheadCache.get()
 	}
 
-	async createCourse(course: Course): Promise<Course> {
-		return await this._courseService.create('/courses/', course)
+	async createCourse(course: CreateCourseModel): Promise<CourseOverview> {
+		return await this._cslService.createCourse(course)
 	}
 
 	async updateCourse(course: Course): Promise<void> {

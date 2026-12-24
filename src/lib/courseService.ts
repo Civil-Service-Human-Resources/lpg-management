@@ -3,11 +3,22 @@ import {Course} from '../learning-catalogue/model/course'
 import {Module} from '../learning-catalogue/model/module'
 import {CslServiceClient} from '../csl-service/client'
 import {CourseOverview} from '../csl-service/model/management/CourseOverview'
+import {CreateCourseModel} from '../controllers/course/models/createCourseModel'
+import {CreateResourceResponse, PageModelCreateService} from '../controllers/models/submittableForm'
 
-export class CourseService {
+export class CourseService implements PageModelCreateService<CreateCourseModel, CourseOverview> {
 	constructor(private learningCatalogue: LearningCatalogue,
 				private cslService: CslServiceClient) {
 	}
+
+	async createResource(model: CreateCourseModel): Promise<CreateResourceResponse<CourseOverview>> {
+        const resp = await this.learningCatalogue.createCourse(model)
+		return {
+			resource: resp,
+			message: {courseSuccessMessage: 'course_added_success_message'},
+			success: true
+		}
+    }
 
 	async getCourseDropdown() {
 		return (await this.learningCatalogue.getCourseTypeAhead()).typeahead

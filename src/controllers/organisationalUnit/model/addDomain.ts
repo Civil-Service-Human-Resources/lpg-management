@@ -2,6 +2,7 @@ import {IsValidDomain} from '../../../validators/isValidDomain'
 import {IsNotEmpty, registerDecorator, ValidateIf, ValidationArguments, ValidationOptions} from 'class-validator'
 import {Transform} from 'class-transformer'
 import {SubmittableForm} from '../../models/submittableForm'
+import {transformStringArray} from '../../../utils/transformUtils'
 
 function validateDomainDoesNotExist(validationOptions?: ValidationOptions) {
 	return function(object: Object, propertyName: string) {
@@ -21,13 +22,7 @@ function validateDomainDoesNotExist(validationOptions?: ValidationOptions) {
 
 export class AddDomain extends SubmittableForm {
 
-	@Transform(({value}) => {
-		if (typeof value === "string") {
-			return [value]
-		} else {
-			return [...value]
-		}
-	})
+	@Transform(transformStringArray)
 	public domain: string[] = []
 
 	@ValidateIf(o => o.domainToAdd !== undefined)

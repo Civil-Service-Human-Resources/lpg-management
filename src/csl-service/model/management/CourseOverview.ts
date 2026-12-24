@@ -1,12 +1,11 @@
 import {Expose, Transform, Type} from 'class-transformer'
 import {Status} from '../../../learning-catalogue/model/status'
 import {Visibility} from '../../../learning-catalogue/model/visibility'
-import {courseType} from '../../../learning-catalogue/model/types'
 import {LearningTag} from '../../../learning-catalogue/model/learningTag/learningTag'
 import {FaceToFaceModuleOverview, ModuleOverview} from './ModuleOverview'
 import {FRONTEND} from '../../../config'
-import {courseLevel} from '../../../learning-catalogue/model/courseLevel'
 import {AudienceOverview} from './AudienceOverview'
+import {courseLevel, courseType} from '../../../learning-catalogue/model/course/courseTypes'
 import _ = require('lodash')
 
 export const sortAudiences = (audiences: AudienceOverview[]) => {

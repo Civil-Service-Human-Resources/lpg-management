@@ -6,6 +6,15 @@ import {getLogger} from '../../utils/logger'
 
 const logger = getLogger("utils")
 
+export interface SessionableObjectSpec<T> {
+	sessionKey: string
+	sessionModel: ClassConstructor<T>
+}
+
+export function createSessionableObjectService<T>(spec: SessionableObjectSpec<T>): SessionableObjectService<T> {
+	return new SessionableObjectService<T>(spec.sessionKey, spec.sessionModel)
+}
+
 export class SessionableObjectService<T> {
 	constructor(
 		public key: string,
@@ -14,6 +23,15 @@ export class SessionableObjectService<T> {
 	fetchObjectFromSession(req: Request): T | undefined {
 		logger.debug(`Fetching session object with key '${this.key}'`)
 		return plainToInstance(this.clazz, req.session![this.key] as T)
+	}
+
+	fetchOrCreateFromSession(req: Request): T {
+		let object = this.fetchObjectFromSession(req)
+		if (!object) {
+			object = plainToInstance(this.clazz, {})
+			this.saveObjectToSession(req, object)
+		}
+		return object
 	}
 
 	saveObjectToSession(req: Request, object: T) {
